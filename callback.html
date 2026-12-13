@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Authorization | AloeDesk QuickBooks Integration</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden] { display: none !important; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; font-family: Consolas, Menlo, monospace; word-break: break-all; }
+    button { font: inherit; padding: 0.35rem 0.9rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">AloeDesk QuickBooks Integration</a>
+  </header>
+
+  <main>
+    <h1 id="title">Authorization</h1>
+    <p id="status">Reading the response from Intuit...</p>
+
+    <dl id="values" hidden>
+      <dt>Authorization code</dt><dd id="code"></dd>
+      <dt>Realm ID</dt><dd id="realm"></dd>
+      <dt>State</dt><dd id="state"></dd>
+    </dl>
+    <p id="copy-row" hidden><button id="copy" type="button">Copy code</button> <span id="copied"></span></p>
+
+    <p id="help" hidden>Paste the authorization code and realm ID into the tool that started this sign-in. The code can be used once and expires shortly. This page only displays it: nothing is sent or stored anywhere.</p>
+
+    <noscript><p>JavaScript is off. The code and realm ID are in this page's address bar, after <code>code=</code> and <code>realmId=</code>.</p></noscript>
+  </main>
+
+  <script>
+    (function () {
+      var p = new URLSearchParams(window.location.search);
+      var code = p.get("code");
+      var error = p.get("error");
+      var $ = function (id) { return document.getElementById(id); };
+
+      if (error) {
+        $("title").textContent = "Authorization was not completed";
+        $("status").textContent = "Intuit returned: " + error + (p.get("error_description") ? " (" + p.get("error_description") + ")" : "") + ". Start the sign-in again from the tool.";
+      } else if (code) {
+        $("title").textContent = "Authorization received";
+        $("status").textContent = "QuickBooks authorized the integration.";
+        $("code").textContent = code;
+        $("realm").textContent = p.get("realmId") || "(none returned)";
+        $("state").textContent = p.get("state") || "(none returned)";
+        $("values").hidden = false;
+        $("copy-row").hidden = false;
+        $("help").hidden = false;
+        $("copy").addEventListener("click", function () {
+          navigator.clipboard.writeText(code).then(
+            function () { $("copied").textContent = "Copied."; },
+            function () { $("copied").textContent = "Copy failed. Select the code and copy it by hand."; }
+          );
+        });
+        // Keep the one-time code out of browser history once it is on screen.
+        history.replaceState(null, "", window.location.pathname);
+      } else {
+        $("status").textContent = "This page receives the response when the integration is authorized in QuickBooks. There is nothing to show without one.";
+      }
+    })();
+  </script>
+</body>
+</html>
